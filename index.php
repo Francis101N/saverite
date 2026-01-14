@@ -38,7 +38,7 @@
                     </li>
                 </ul>
                 <div class="ms-lg-3 mt-3 mt-lg-0">
-                    <a href="http://localhost/saverite/dashboard/login.php" class="btn btn-primary">Login</a>
+                    <a href="app/login.php" class="btn btn-primary">Login</a>
                 </div>
             </div>
         </div>
