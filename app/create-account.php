@@ -65,7 +65,6 @@ session_start();
 
 <body>
 
-
   <div class="container">
     <div class="loginPage">
       <div class="login-logo">

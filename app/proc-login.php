@@ -6,34 +6,35 @@ $data = []; // response array
 
 if (isset($_POST['login_btn'])) {
 
-    $login    = strtolower(trim($_POST['login']));
+    $login = strtolower(trim($_POST['login']));
     $password = trim($_POST['password']);
 
     if ($login === '' || $password === '') {
         $data = [
-            'status'  => false,
+            'status' => false,
             'message' => 'Please enter your login details.'
         ];
         return;
     }
+    
 
     $payload = json_encode([
-        'email'    => $login,
+        'email' => $login,
         'password' => $password
     ]);
 
     $curl = curl_init();
 
     curl_setopt_array($curl, [
-        CURLOPT_URL            => $api_url.'/login/',
+        CURLOPT_URL => $api_url . '/login/',
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_TIMEOUT        => 30,
-        CURLOPT_CUSTOMREQUEST  => 'POST',
-        CURLOPT_POSTFIELDS     => $payload,
-        CURLOPT_HTTPHEADER     => [
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
-            'Authorization: Bearer '.$api_token
+            'Authorization: Bearer ' . $api_token
         ],
     ]);
 
@@ -41,7 +42,7 @@ if (isset($_POST['login_btn'])) {
 
     if ($response === false) {
         $data = [
-            'status'  => false,
+            'status' => false,
             'message' => curl_error($curl)
         ];
     } else {
@@ -50,27 +51,27 @@ if (isset($_POST['login_btn'])) {
 
         //var_dump($data);
 
-        if($data['status'] == 'success')
-            {
-               $_SESSION['user_token'] = $data['data']['token'];
-               $_SESSION['first_name'] = $data['data']['first_name'];
-                $_SESSION['last_name'] = $data['data']['last_name'];
-                $_SESSION['email'] = $data['data']['email'];
+        if ($data['status'] == 'success') {
+            $_SESSION['user_token'] = $data['data']['token'];
+            $_SESSION['first_name'] = $data['data']['first_name'];
+            $_SESSION['last_name'] = $data['data']['last_name'];
+            $_SESSION['email'] = $data['data']['email'];
 
 
-                header ("Location: index.php");
-            }
-            else{
-                $_SESSION['error'] = $data['message'];
-                header ("Location: login.php");
-            }
+            header("Location: index.php");
+        } else {
+            $_SESSION['error'] = $data['message'];
+            header("Location: login.php");
+        }
     }
 
     curl_close($curl);
 
 } else {
     $data = [
-        'status'  => false,
+        'status' => false,
         'message' => 'Invalid request'
     ];
 }
+
+?>

@@ -27,6 +27,9 @@ session_start();
         integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
     <script src="dist/js/jquery.3.4.1.min.js"></script>
 
     <script src="dist/js/popper.js" type="text/javascript"></script>
@@ -48,21 +51,39 @@ session_start();
     </script>
 </head>
 <style>
-  .form-alert {
-    padding: 12px 15px;
-    margin-bottom: 18px;
-    border-radius: 6px;
-    font-size: 14px;
-    line-height: 1.5;
-  }
+    .form-alert {
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
 
-  .form-alert.error {
-    background-color: #ffecec;
-    color: #b30000;
-    border-left: 4px solid #ff4d4d;
-  }
+    .form-alert.error {
+        background-color: #ffecec;
+        color: #b30000;
+        border-left: 4px solid #ff4d4d;
+    }
 
+    .form-alert {
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* ✅ Success styling */
+    .form-alert.success {
+        background-color: #e6ffed;
+        /* light green background */
+        color: #0f5132;
+        /* dark green text */
+        border-left: 4px solid #28a745;
+        /* green accent on the left */
+    }
 </style>
+
 <body>
 
 
@@ -80,6 +101,12 @@ session_start();
                     <div class="form-alert error">
                         <?= $_SESSION['error'];
                         unset($_SESSION['error']); ?>
+                    </div>
+                <?php endif; ?>
+                <?php if (isset($_SESSION['success'])): ?>
+                    <div class="form-alert success">
+                        <?= $_SESSION['success'];
+                        unset($_SESSION['success']); ?>
                     </div>
                 <?php endif; ?>
 
@@ -133,6 +160,7 @@ session_start();
 
         </div>
     </div>
+
 
 
     <script src="./my-scr/pass-scr.js"></script>

@@ -11,7 +11,11 @@
     <li><a href="settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
     <br>
     <br>
-    <li><a href="#"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    <li>
+      <a href="logout.php" onclick="return confirm('Confirm logging out')">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </li>
+
   </ul>
 </nav>
-

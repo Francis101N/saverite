@@ -1,86 +1,93 @@
 <?php
 session_start();
-require_once "../inc/conn.php";
+include('config.php');
 
 if (isset($_POST['register'])) {
 
-    $first_name = trim($_POST['first_name']);
-    $last_name  = trim($_POST['last_name']);
-    $email      = trim($_POST['email']);
-    $phone      = trim($_POST['phone']);
-    $password   = $_POST['password'];
-    $confirm_password = $_POST['confirm_password'];
-    $terms      = isset($_POST['terms']) ? $_POST['terms'] : '';
+    // Collect & sanitize inputs
+    $fullname = trim($_POST['first_name'] . ' ' . $_POST['last_name']);
+    $email = strtolower(trim($_POST['email']));
+    $phone = trim($_POST['phone']);
+    $password = trim($_POST['password']);
+    $confirm_password = trim($_POST['confirm_password']);
+    $terms = $_POST['terms'];
 
-    if (empty($first_name) || empty($last_name) || empty($email) || empty($phone) || empty($password) || empty($confirm_password)) {
-        $_SESSION['error'] = "All fields are required.";
+    // Validation
+    if (
+        $fullname === '' || $email === '' ||
+        $phone === '' || $password === '' || $confirm_password === ''
+    ) {
+        $_SESSION['error'] = 'All fields are required.';
         header("Location: create-account.php");
-        exit();
+        exit;
     }
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $_SESSION['error'] = "Invalid email address.";
+    if ($password != $confirm_password) {
+        $_SESSION['error'] = 'Passwords do not match.';
         header("Location: create-account.php");
-        exit();
-    }
-
-    if ($password !== $confirm_password) {
-        $_SESSION['error'] = "Passwords do not match.";
-        header("Location: create-account.php");
-        exit();
+        exit;
     }
 
     if ($terms !== 'yes') {
-        $_SESSION['error'] = "You must agree to the Terms and Conditions.";
+        $_SESSION['error'] = 'You must agree to the terms and conditions.';
         header("Location: create-account.php");
-        exit();
+        exit;
     }
 
-    // Check if email exists
-    $check_email = $conn->prepare("SELECT id FROM accounts WHERE email = ?");
-    $check_email->bind_param("s", $email);
-    $check_email->execute();
-    $check_email->store_result();
+    // API payload
+    $payload = json_encode([
+        'fullname' => $fullname,
+        'email' => $email,
+        'phone' => $phone,
+        'password' => $password
+    ]);
 
-    if ($check_email->num_rows > 0) {
-        $_SESSION['error'] = "An account with this email already exists. Please log in instead.";
+    $curl = curl_init();
+
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $api_url . '/registration-otp/',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $api_token
+        ],
+    ]);
+
+    $response = curl_exec($curl);
+
+    if ($response === false) {
+        $_SESSION['error'] = curl_error($curl);
         header("Location: create-account.php");
-        exit();
+        exit;
     }
 
-    // Hash password
-    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+    curl_close($curl);
 
-    // Generate token
-    $token = bin2hex(random_bytes(32));
+    // Decode response
+    $data = json_decode($response, true);
 
-    // Insert account
-    $insert = $conn->prepare("
-        INSERT INTO accounts (firstname, lastname, email, phone, password, token)
-        VALUES (?, ?, ?, ?, ?, ?)
-    ");
+    if ($data && $data['status'] === 'success') {
 
-    $insert->bind_param(
-        "ssssss",
-        $first_name,
-        $last_name,
-        $email,
-        $phone,
-        $hashed_password,
-        $token
-    );
+        // Success message for login page
+        $_SESSION['user_token'] = $data['data']['token'];
+        $_SESSION['email'] = $data['data']['email'];
 
-    // ✅ EXECUTE ONCE
-    if ($insert->execute()) {
-        include "success-preloader.php";
-        exit();
+        unset($_SESSION['success']);
+        header("Location: verify-otp.php");
+        exit;
+
     } else {
-        $_SESSION['error'] = "Registration failed. Please try again.";
+        $_SESSION['error'] = $data['message'] ?? 'Registration failed.';
         header("Location: create-account.php");
-        exit();
+        exit;
     }
 
 } else {
+    $_SESSION['error'] = 'Invalid request.';
     header("Location: create-account.php");
-    exit();
+    exit;
 }
